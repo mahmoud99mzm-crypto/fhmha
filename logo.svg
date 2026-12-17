@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="فهمها">
+  <defs>
+    <linearGradient id="fh-bubble" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="0.55" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="fh-spark" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9f3ef"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#fh-bubble)" d="M34 14H94A20 20 0 0 1 114 34V72A20 20 0 0 1 94 92H64L46 105V92H34A20 20 0 0 1 14 72V34A20 20 0 0 1 34 14Z"/>
+  <path fill="url(#fh-spark)" d="M60 33Q66 49 82 55Q66 61 60 77Q54 61 38 55Q54 49 60 33Z"/>
+  <path fill="#f59e0b" d="M92 30Q95.5 37.5 103 41Q95.5 44.5 92 52Q88.5 44.5 81 41Q88.5 37.5 92 30Z"/>
+</svg>

@@ -1,0 +1,18 @@
+{
+  "name": "فهمها",
+  "short_name": "فهمها",
+  "description": "مساعد دراسي بيحل الأسئلة خطوة بخطوة، وبيرد عليك بصوت",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f3f7f6",
+  "theme_color": "#123c35",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

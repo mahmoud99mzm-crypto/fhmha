@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فهمها | fhmha-ai</title>
+<meta name="theme-color" content="#123c35">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<aside id="sidebar" class="sidebar">
+  <div class="side-head">
+    <b>محادثاتك</b>
+    <button id="side-close" class="icon-btn" type="button" aria-label="اقفل">✕</button>
+  </div>
+  <div class="side-user">
+    <span id="user-badge" class="user-badge hidden"></span>
+    <button id="login-btn" class="line-btn" type="button">دخول</button>
+    <button id="logout-btn" class="line-btn hidden" type="button">خروج</button>
+  </div>
+  <div id="history-list" class="history-list"></div>
+  <button id="clear-all-btn" class="line-btn" type="button">مسح كل السجل</button>
+</aside>
+<div id="side-overlay" class="side-overlay hidden"></div>
+
+<div class="app">
+  <header class="top">
+    <button id="menu-btn" class="icon-btn" type="button" aria-label="المحادثات">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="brand">
+      <img class="logo" src="/logo.svg" alt="">
+      <span class="brand-t">فهمها<small>Fhmha-ai</small></span>
+    </div>
+    <div class="top-actions">
+      <button id="theme-btn" class="icon-btn" type="button" aria-label="الوضع الليلي" title="الوضع الليلي">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button id="settings-btn" class="icon-btn" type="button" aria-label="الإعدادات" title="الإعدادات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1 2 2 0 1 1-4 0 1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 4.6 15a2 2 0 1 1 0-4 1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 11.3 4a2 2 0 1 1 4 0 1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7 2 2 0 1 1 0 4 1.6 1.6 0 0 0-1.5 1z"/></svg>
+      </button>
+      <button id="new-chat-btn" class="icon-btn" type="button" aria-label="محادثة جديدة" title="محادثة جديدة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="chat-area" class="chat"></main>
+
+  <div id="image-preview-bar" class="preview hidden">
+    <img id="image-preview-thumb" src="" alt="معاينة الصورة">
+    <span id="image-preview-name">صورة جاهزة للحل</span>
+    <button id="remove-image-btn" class="icon-btn" type="button" aria-label="إزالة الصورة">✕</button>
+  </div>
+
+  <section id="voice-dock" class="voice-dock hidden" aria-live="polite">
+    <div id="voice-state" class="voice-state">بيسمع…</div>
+    <button id="mic-big" class="mic-big" type="button" aria-label="وقف الكلام">
+      <span class="mic-ring"></span>
+      <span class="mic-core">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg>
+      </span>
+    </button>
+    <div id="voice-transcript" class="voice-transcript"></div>
+    <button id="voice-close" class="line-btn" type="button">إلغاء</button>
+  </section>
+
+  <form id="chat-form" class="composer">
+    <div class="attach-wrapper">
+      <button id="plus-btn" class="round-btn" type="button" aria-label="إضافة صورة" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <div id="attach-menu" class="attach-menu hidden" role="menu">
+        <button id="camera-option-btn" class="attach-item" type="button" role="menuitem">📷 تصوير بالكاميرا</button>
+        <button id="gallery-option-btn" class="attach-item" type="button" role="menuitem">🖼️ صورة من الجهاز</button>
+      </div>
+      <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+      <input id="gallery-input" type="file" accept="image/*" hidden>
+    </div>
+    <textarea id="question-input" rows="1" placeholder="اكتب سؤالك…" enterkeyhint="send"></textarea>
+    <button id="mic-btn" class="round-btn mic-inline hidden" type="button" aria-label="كلمه بصوتك">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg>
+    </button>
+    <button id="send-btn" class="send-btn" type="submit" aria-label="إرسال">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 3.2 2.6 10.4l7.2 2.7 2.7 7.2z"/><path d="M21.5 3.2 9.8 13.1"/></svg>
+    </button>
+  </form>
+</div>
+
+<div id="settings" class="sheet hidden" role="dialog" aria-modal="true" aria-label="الإعدادات">
+  <div class="sheet-card">
+    <div class="sheet-head"><b>الإعدادات</b><button id="settings-close" class="icon-btn" type="button" aria-label="اقفل">✕</button></div>
+
+    <div class="set-row">
+      <span>المظهر</span>
+      <div class="seg" id="theme-seg">
+        <button type="button" data-theme-opt="auto">تلقائي</button>
+        <button type="button" data-theme-opt="light">فاتح</button>
+        <button type="button" data-theme-opt="dark">غامق</button>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <span>يقرا كل الردود بصوت</span>
+      <button id="auto-speak" class="switch" type="button" role="switch" aria-checked="false"><span></span></button>
+    </div>
+
+    <label class="set-col" for="voice-select">
+      <span>صوت القراءة</span>
+      <select id="voice-select"></select>
+    </label>
+
+    <label class="set-col" for="rate-range">
+      <span>سرعة الكلام <b id="rate-val">1.0×</b></span>
+      <input id="rate-range" type="range" min="0.7" max="1.4" step="0.05" value="1">
+    </label>
+
+    <p id="tts-note" class="note"></p>
+    <button id="settings-done" class="primary-btn" type="button">تم</button>
+  </div>
+</div>
+
+<div id="webcam-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3>تصوير المسألة 📷</h3>
+    <video id="webcam-video" autoplay playsinline class="webcam-video"></video>
+    <canvas id="webcam-canvas" hidden></canvas>
+    <p id="webcam-status" class="note"></p>
+    <div class="modal-actions">
+      <button id="capture-photo-btn" class="primary-btn" type="button">التقاط الصورة</button>
+      <button id="close-webcam-btn" class="line-btn" type="button">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3>تسجيل الدخول إلى فهمها</h3>
+    <p class="note">سجّل بحساب Google، أو كمّل بسرعة من غير حساب.</p>
+    <div id="gsi-button-container" class="gsi-box"></div>
+    <p id="auth-status" class="note warn"></p>
+    <button id="guest-login-btn" class="primary-btn" type="button">متابعة سريعة بدون حساب</button>
+    <button id="close-modal-btn" class="line-btn full" type="button">إغلاق</button>
+  </div>
+</div>
+
+<script src="/script.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js"); });
+}
+</script>
+</body>
+</html>
