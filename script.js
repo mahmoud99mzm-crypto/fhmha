@@ -248,7 +248,7 @@
     String(text).split("\n").forEach(function (line) {
       var t = line.trim();
       if (!t) return;
-      var m = t.match(/^(\d+)[.)\-]\s+(.*)$/) || t.match(/^[-*•]\s+(.*)$/);
+      var m = t.match(/^([\d\u0660-\u0669]+)[.)\-]\s+(.*)$/) || t.match(/^[-*•]\s+(.*)$/);
       var el = document.createElement("div");
       if (m && m.length === 3) {
         el.className = "step";
@@ -444,14 +444,30 @@
     var n = String(v.name || "").toLowerCase();
     return l === "ar-eg" || /egypt|مصر/.test(n);
   }
+  function voiceScore(v) {
+    var l = String(v.lang || "").toLowerCase().replace("_", "-");
+    var n = String(v.name || "").toLowerCase();
+    var s = 0;
+    if (l === "ar-eg") s += 100;
+    else if (l.indexOf("ar") === 0) s += 40;
+    if (/google/.test(n)) s += 40;
+    if (/natural|neural|premium|enhanced|wavenet|studio/.test(n)) s += 30;
+    if (/samsung|smt|espeak/.test(n)) s -= 20;
+    if (v.localService) s += 5;
+    return s;
+  }
   function pickVoice() {
     var ar = TTS.ar;
     if (!ar.length) return null;
     if (prefs.voice) {
       for (var i = 0; i < ar.length; i++) if (ar[i].name === prefs.voice) return ar[i];
     }
-    for (var j = 0; j < ar.length; j++) if (isEgypt(ar[j])) return ar[j];
-    return ar[0];
+    var best = ar[0], bestScore = voiceScore(ar[0]);
+    for (var j = 1; j < ar.length; j++) {
+      var sc = voiceScore(ar[j]);
+      if (sc > bestScore) { best = ar[j]; bestScore = sc; }
+    }
+    return best;
   }
   function loadVoices() {
     if (!synth) { TTS.ok = false; refreshVoiceUI(); return; }
@@ -491,8 +507,9 @@
       }
     }
     if (ttsNote) {
+      var weak = TTS.ok && TTS.voice && voiceScore(TTS.voice) < 100;
       ttsNote.textContent = TTS.ok
-        ? "القراءة بصوت " + (TTS.voice ? TTS.voice.name + " (" + TTS.voice.lang + ")" : "عربي")
+        ? "القراءة بصوت " + (TTS.voice ? TTS.voice.name + " (" + TTS.voice.lang + ")" : "عربي") + (weak ? " — لصوت أوضح نزّل Speech Services by Google وفعّل العربي" : "")
         : "المتصفح ده مش فيه صوت عربي، فزرار السماع اتشال. جرّب كروم على أندرويد.";
     }
     if (autoSpeakBtn) {
@@ -551,7 +568,7 @@
       var u = new SpeechSynthesisUtterance(clean);
       if (TTS.voice) u.voice = TTS.voice;
       u.lang = (TTS.voice && TTS.voice.lang) || "ar-EG";
-      u.rate = prefs.rate || 1;
+      u.rate = prefs.rate || 0.95;
       u.pitch = 1;
       u.volume = 1;
       var done = false;
@@ -800,7 +817,7 @@
 
   /* =====================  السؤال والجواب  ===================== */
   function cleanAnswer(raw) {
-    return String(raw)
+    var out = String(raw)
       .replace(/\${1,2}/g, "")
       .replace(/\\\(|\\\)|\\\[|\\\]/g, "")
       .replace(/\\int/g, "∫").replace(/\\cdot/g, "·").replace(/\\times/g, "×")
@@ -813,6 +830,10 @@
       .replace(/\\/g, "")
       .replace(/\*\*/g, "")
       .replace(/^#{1,6}\s*/gm, "");
+    if (out.indexOf("\n") === -1 && /(^|\s)[\d\u0660-\u0669]{1,2}[.)\-]\s/.test(out)) {
+      out = out.replace(/\s+([\d\u0660-\u0669]{1,2})[.)\-]\s+/g, "\n$1. ");
+    }
+    return out;
   }
 
   function fetchAnswer(question, imageObj) {
